@@ -230,7 +230,7 @@ export function ShipOrderModal({
         onError: (err: any) => {
           setValidationError(
             err.message ||
-              "Shiprocket booking failed. Please verify API credentials and wallet balance."
+            "Shiprocket booking failed. Please verify API credentials and wallet balance."
           );
         },
       }
