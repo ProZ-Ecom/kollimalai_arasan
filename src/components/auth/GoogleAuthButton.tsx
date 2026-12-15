@@ -17,14 +17,23 @@ export function GoogleAuthButton({
 }: GoogleAuthButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
 
-  // Safety timeout: if redirect takes longer than 6s or gets bounced, reset loading state
+  // Reset loading state if the user navigates back (bfcache restore) or
+  // returns to the tab after cancelling/interrupting the Google redirect.
   useEffect(() => {
-    if (!isLoading) return;
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 6000);
-    return () => clearTimeout(timer);
-  }, [isLoading]);
+    const resetLoading = () => setIsLoading(false);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setIsLoading(false);
+      }
+    };
+
+    window.addEventListener("pageshow", resetLoading);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pageshow", resetLoading);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
 
   const handleGoogleSignIn = async () => {
     try {
