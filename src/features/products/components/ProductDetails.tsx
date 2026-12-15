@@ -530,7 +530,7 @@ function ProductDetails({ product }: ProductDetailsProps) {
 
         {/* Right Details */}
         <div className="md:col-span-6 space-y-6">
-          {/* Category, Brand & SKU Pills + Share */}
+          {/* Category Pill + Share */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {product.category && (
@@ -540,11 +540,6 @@ function ProductDetails({ product }: ProductDetailsProps) {
                 >
                   {product.category.name}
                 </Link>
-              )}
-              {selectedUnitPrice?.sku && (
-                <span className="text-xs font-mono text-neutral-400 bg-neutral-50 border border-neutral-200/80 px-2.5 py-1 rounded-full">
-                  SKU: {selectedUnitPrice.sku}
-                </span>
               )}
             </div>
 
