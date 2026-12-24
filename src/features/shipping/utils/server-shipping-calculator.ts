@@ -12,7 +12,8 @@ export async function calculateShippingChargeAsync(
   courierType: "st_courier" | "mss" | "shiprocket" = "st_courier",
   totalWeightKg: number = 0.5,
   deliveryPostcode?: string,
-  isCod?: boolean
+  isCod?: boolean,
+  deliveryState?: string | null
 ): Promise<ShippingCalculationResult> {
   const safeWeight = Math.max(0.01, Number(totalWeightKg) || 0.5);
 
@@ -51,5 +52,5 @@ export async function calculateShippingChargeAsync(
     }
   }
 
-  return calculateShippingCharge(courierType, safeWeight);
+  return calculateShippingCharge(courierType, safeWeight, deliveryState);
 }
