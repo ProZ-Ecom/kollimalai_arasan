@@ -77,6 +77,7 @@ export const razorpayService = {
       const totalWeightKg = cart.totalWeightKg ?? 0.5;
 
       let destinationPincode: string | undefined;
+      let destinationState: string | undefined;
       if (input.shippingAddressId) {
         try {
           const addrIdNum = Number(input.shippingAddressId);
@@ -89,12 +90,21 @@ export const razorpayService = {
           if (addr?.pincode) {
             destinationPincode = addr.pincode;
           }
+          if (addr?.state) {
+            destinationState = addr.state;
+          }
         } catch {
           // ignore error
         }
       }
 
-      const shippingResult = await calculateShippingChargeAsync(courierType, totalWeightKg, destinationPincode);
+      const shippingResult = await calculateShippingChargeAsync(
+        courierType,
+        totalWeightKg,
+        destinationPincode,
+        undefined,
+        destinationState
+      );
       const shippingCharge = shippingResult.shippingCharge;
       const payableAmount = payableBeforeShipping + shippingCharge;
       if (payableAmount <= 0) {

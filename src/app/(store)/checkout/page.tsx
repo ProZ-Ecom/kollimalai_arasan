@@ -55,6 +55,7 @@ import {
 import { loadRazorpayScript } from "@/features/customers/utils/razorpay-loader";
 import { useCheckout } from "@/features/checkout/checkout-context";
 import { usePincodeLookup } from "@/features/customers/hooks/use-pincode-lookup";
+import { calculateShippingCharge } from "@/features/shipping/utils/shipping-calculator";
 import type { CustomerAddressResponse } from "@/features/customers/types/customer-address.types";
 
 const waContact = contacts.find((c) => c.title.toLowerCase().includes("whatsapp"));
@@ -687,7 +688,14 @@ export default function CheckoutPage() {
     }
   }, [isShiprocketChecked, isShiprocketAvailable, paymentMethod, courierType, deliveryPincode]);
 
-  const stShippingCharge = stBillableKg * 40;
+  const stShippingResult = calculateShippingCharge(
+    "st_courier",
+    totalWeightKg,
+    selectedAddress?.state
+  );
+  const stShippingCharge = stShippingResult.shippingCharge;
+  const stRatePerKg = stShippingResult.ratePerKg ?? 40;
+  const stZoneLabel = selectedAddress?.state?.trim() || null;
   const shiprocketShippingCharge =
     isShiprocketAvailable && liveShiprocketQuote ? liveShiprocketQuote.rate : null;
   const mssShippingCharge = Math.max(1, Math.ceil(totalWeightKg / 20)) * 200;
@@ -2060,10 +2068,12 @@ export default function CheckoutPage() {
                   {paymentMethod === "COD"
                     ? "Unavailable for Cash on Delivery"
                     : isWhatsApp
-                    ? `Rate: ₹40/kg (${stBillableKg} kg) · Waived / Calculated on WhatsApp`
+                    ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Calculated on WhatsApp`
                     : isCall
-                    ? `Rate: ₹40/kg (${stBillableKg} kg) · Waived / Confirmed on Call`
-                    : `Rate: ₹40 per kg (${stBillableKg} kg billable)`}
+                    ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Confirmed on Call`
+                    : stZoneLabel
+                    ? `Rate: ₹${stRatePerKg}/kg · ${stZoneLabel} (${stBillableKg} kg billable)`
+                    : `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg billable · varies by state)`}
                 </p>
                 <p className="text-[11px] text-theme-text-muted pl-6 flex items-center gap-1 mt-1">
                   <Clock className="h-3 w-3" />
