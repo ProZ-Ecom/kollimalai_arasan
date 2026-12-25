@@ -233,7 +233,8 @@ export const orderService = {
       courierType,
       totalWeightKg,
       shippingAddress.pincode ?? undefined,
-      isCod
+      isCod,
+      shippingAddress.state ?? undefined
     );
     const shippingCharge = shippingResult.shippingCharge;
     const payableBeforeShipping = Math.max(0, subtotal - offerDiscount);
