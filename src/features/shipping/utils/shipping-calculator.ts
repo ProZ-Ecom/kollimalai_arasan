@@ -173,8 +173,10 @@ export function calculateShippingCharge(
     shippingZone: zoneLabel,
     shippingCharge,
     rateDescription: hasState
-      ? `₹${shippingCharge} (₹${ratePerKg}/kg × ${billableKg} kg · ${zoneLabel})`
-      : `₹${shippingCharge} (₹${ratePerKg}/kg × ${billableKg} kg · varies by state)`,
+      // ? `₹${shippingCharge} (₹${ratePerKg}/kg × ${billableKg} kg · ${zoneLabel})`
+      // : `₹${shippingCharge} (₹${ratePerKg}/kg × ${billableKg} kg · varies by state)`,
+      ? `₹${shippingCharge}`
+      : `₹${shippingCharge}`,
   };
 }
 

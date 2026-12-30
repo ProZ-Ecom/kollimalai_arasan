@@ -41,7 +41,6 @@ interface ProductDetailsProps {
 }
 
 const SHIPPING_POINTS = [
-  "Free shipping on all orders above ₹999",
   "Delivered in 3–5 days, pan-India",
   "Dispatches within 24 hours via Express",
   "Hassle-free replacement guarantee on damaged items",

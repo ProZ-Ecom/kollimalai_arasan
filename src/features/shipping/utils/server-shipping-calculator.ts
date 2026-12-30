@@ -26,7 +26,7 @@ export async function calculateShippingChargeAsync(
       const serviceability = await checkShiprocketServiceability({
         deliveryPostcode: deliveryPostcode.trim(),
         weightKg: safeWeight,
-        isCod,
+        isCod: true,
       });
 
       if (serviceability.isServiceable && serviceability.recommendedCourier?.rate) {
@@ -39,9 +39,8 @@ export async function calculateShippingChargeAsync(
           totalWeightKg: Number(safeWeight.toFixed(3)),
           billableKg: Math.max(1, Math.ceil(safeWeight)),
           shippingCharge: liveRate,
-          rateDescription: `Live quote via ${
-            serviceability.recommendedCourier.name || "Shiprocket"
-          } (${serviceability.recommendedCourier.etd || "2-5 days"})`,
+          rateDescription: `Live quote via ${serviceability.recommendedCourier.name || "Shiprocket"
+            } (${serviceability.recommendedCourier.etd || "2-5 days"})`,
         };
       }
     } catch (err) {
