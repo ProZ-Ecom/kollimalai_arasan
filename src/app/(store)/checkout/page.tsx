@@ -178,7 +178,7 @@ export default function CheckoutPage() {
             sessionStorage.removeItem("kollimalai_pending_rzp");
           }
         }
-      } catch {}
+      } catch { }
 
       // For automatic check on mount, only proceed if there is an active pending order in session
       if (!manual && !pendingOrderId) {
@@ -194,7 +194,7 @@ export default function CheckoutPage() {
         if (res && res.found && (res.success || res.alreadyProcessed) && res.orderNumber) {
           try {
             sessionStorage.removeItem("kollimalai_pending_rzp");
-          } catch {}
+          } catch { }
           setIsOrderPlaced(true);
           queryClient.invalidateQueries({ queryKey: CUSTOMER_ORDERS_QUERY_KEY, refetchType: "all" });
           queryClient.invalidateQueries({ queryKey: ["customer", "cart"], refetchType: "all" });
@@ -205,7 +205,7 @@ export default function CheckoutPage() {
         } else if (manual) {
           setCheckoutError(
             res?.message ||
-              "No completed payment was found to recover. If money was debited from your account, please contact support with your Payment ID."
+            "No completed payment was found to recover. If money was debited from your account, please contact support with your Payment ID."
           );
         }
       } catch (err: any) {
@@ -620,11 +620,11 @@ export default function CheckoutPage() {
     setIsLoadingShiprocketQuote(true);
     setShiprocketErrorMessage(null);
 
-    const codParam = paymentMethod === "COD" ? "&cod=1" : "";
     fetch(
       `/api/shipping/serviceability?pincode=${encodeURIComponent(
         deliveryPincode
-      )}&weight=${totalWeightKg}${codParam}`
+    )
+  }& weight=${ totalWeightKg } & cod=1`
     )
       .then((res) => res.json())
       .then((data) => {
@@ -669,7 +669,7 @@ export default function CheckoutPage() {
     return () => {
       isMounted = false;
     };
-  }, [deliveryPincode, totalWeightKg, paymentMethod]);
+  }, [deliveryPincode, totalWeightKg]);
 
   // If Shiprocket is unavailable for this PIN code, safely fall back to ST Courier / Online Payment
   useEffect(() => {
@@ -679,7 +679,7 @@ export default function CheckoutPage() {
         setCourierType("st_courier");
         setCheckoutError(
           deliveryPincode
-            ? `Cash on Delivery is unavailable because Shiprocket delivery is not available for PIN ${deliveryPincode}. Switched to Online Payment with ST Courier.`
+            ? `Cash on Delivery is unavailable because Shiprocket delivery is not available for PIN ${ deliveryPincode }.Switched to Online Payment with ST Courier.`
             : "Cash on Delivery is unavailable. Switched to Online Payment with ST Courier."
         );
       } else if (courierType === "shiprocket") {
@@ -818,7 +818,7 @@ export default function CheckoutPage() {
     }
 
     try {
-      const cleanPhone = `+91${newAddressForm.phone.replace(/\D/g, "").slice(-10)}`;
+      const cleanPhone = `+ 91${ newAddressForm.phone.replace(/\D/g, "").slice(-10) } `;
 
       if (editingAddressId) {
         // UPDATE EXISTING ADDRESS
@@ -985,7 +985,7 @@ export default function CheckoutPage() {
             if (verifyResult.orderNumber) {
               params.set("orderNumber", String(verifyResult.orderNumber));
             }
-            router.push(`/checkout/success${params.toString() ? `?${params.toString()}` : ""}`);
+            router.push(`/ checkout / success${ params.toString() ? `?${params.toString()}` : "" } `);
           } catch (err: any) {
             setIsVerifyingPayment(false);
             setCheckoutError(
@@ -1036,454 +1036,454 @@ export default function CheckoutPage() {
         ? "Shiprocket Express (All India)"
         : "ST Courier";
 
-    let msg = `*NEW ORDER INQUIRY - KOLLIMALAI ARASAN*\n\n`;
-    msg += `*Items Ordered:*\n`;
+    let msg = `* NEW ORDER INQUIRY - KOLLIMALAI ARASAN *\n\n`;
+    msg += `* Items Ordered:*\n`;
     items.forEach((it, idx) => {
-      const vText = it.variantName ? ` (${it.variantName})` : "";
-      msg += `${idx + 1}. *${it.productName}*${vText} × ${it.quantity} = ₹${it.itemTotal}\n`;
+      const vText = it.variantName ? ` (${ it.variantName })` : "";
+      msg += `${ idx + 1 }. * ${ it.productName }* ${ vText } × ${ it.quantity } = ₹${ it.itemTotal } \n`;
     });
-    msg += `\n*Cart Weight:* ${totalWeightKg} kg\n`;
-    msg += `*Subtotal:* ₹${subtotal}\n`;
+    msg += `\n * Cart Weight:* ${ totalWeightKg } kg\n`;
+    msg += `* Subtotal:* ₹${ subtotal } \n`;
     if (discount > 0) {
-      msg += `*Discount:* -₹${discount}\n`;
+      msg += `* Discount:* -₹${ discount } \n`;
     }
-    msg += `*Total Amount (Items Subtotal):* ₹${payableBeforeShipping}\n`;
-    msg += `*(Shipping charges will be calculated and confirmed on WhatsApp based on delivery location)*\n\n`;
+    msg += `* Total Amount(Items Subtotal):* ₹${ payableBeforeShipping } \n`;
+    msg += `* (Shipping charges will be calculated and confirmed on WhatsApp based on delivery location)*\n\n`;
 
     if (selectedAddr) {
-      msg += `*Delivery Address:*\n`;
-      msg += `Name: ${selectedAddr.fullName}\n`;
-      msg += `Phone: ${selectedAddr.phone}\n`;
-      msg += `Address: ${selectedAddr.addressLine1}${selectedAddr.addressLine2 ? `, ${selectedAddr.addressLine2}` : ""}\n`;
-      msg += `City, State: ${selectedAddr.city}, ${selectedAddr.state} - ${selectedAddr.pincode}\n\n`;
+      msg += `* Delivery Address:*\n`;
+      msg += `Name: ${ selectedAddr.fullName } \n`;
+      msg += `Phone: ${ selectedAddr.phone } \n`;
+      msg += `Address: ${ selectedAddr.addressLine1 }${ selectedAddr.addressLine2 ? `, ${selectedAddr.addressLine2}` : "" } \n`;
+      msg += `City, State: ${ selectedAddr.city }, ${ selectedAddr.state } - ${ selectedAddr.pincode } \n\n`;
     } else {
-      msg += `*Delivery Address:* Customer will share on WhatsApp\n\n`;
+      msg += `* Delivery Address:* Customer will share on WhatsApp\n\n`;
     }
 
     if (orderNotes.trim()) {
-      msg += `*Customer Note:* ${orderNotes.trim()}\n\n`;
+      msg += `* Customer Note:* ${ orderNotes.trim() } \n\n`;
     }
-    msg += `Please confirm my order and share payment details. Thank you!`;
+    msg += `Please confirm my order and share payment details.Thank you!`;
 
     const encoded = encodeURIComponent(msg);
     window.open(`https://wa.me/${KOLLIMALAI_WHATSAPP_NUMBER}?text=${encoded}`, "_blank");
   };
 
-  // Call Order Handler
-  const handleOrderByCall = () => {
-    window.location.href = `tel:+${KOLLIMALAI_CALL_NUMBER}`;
-  };
+// Call Order Handler
+const handleOrderByCall = () => {
+  window.location.href = `tel:+${KOLLIMALAI_CALL_NUMBER}`;
+};
 
-  // Cash on Delivery (COD) Order Handler
-  const handlePlaceCodOrder = async () => {
-    if (isAdminUser) {
-      setCheckoutError("You are admin kindly comes with customer login");
-      return;
-    }
+// Cash on Delivery (COD) Order Handler
+const handlePlaceCodOrder = async () => {
+  if (isAdminUser) {
+    setCheckoutError("You are admin kindly comes with customer login");
+    return;
+  }
 
-    if (!effectiveAddressId) {
-      setCheckoutError("Please select or add a delivery address to proceed.");
-      return;
-    }
+  if (!effectiveAddressId) {
+    setCheckoutError("Please select or add a delivery address to proceed.");
+    return;
+  }
 
-    if (isShiprocketChecked && !isShiprocketAvailable) {
-      setCheckoutError(
-        deliveryPincode
-          ? `Cash on Delivery is unavailable because Shiprocket delivery is not available for PIN ${deliveryPincode}. Please select Online Payment.`
-          : "Cash on Delivery is unavailable. Please select Online Payment."
-      );
-      return;
-    }
+  if (isShiprocketChecked && !isShiprocketAvailable) {
+    setCheckoutError(
+      deliveryPincode
+        ? `Cash on Delivery is unavailable because Shiprocket delivery is not available for PIN ${deliveryPincode}. Please select Online Payment.`
+        : "Cash on Delivery is unavailable. Please select Online Payment."
+    );
+    return;
+  }
 
-    setIsPlacingCodOrder(true);
-    setCheckoutError(null);
+  setIsPlacingCodOrder(true);
+  setCheckoutError(null);
 
+  try {
+    // 1. Pre-order stock validation — ensure no out-of-stock items
     try {
-      // 1. Pre-order stock validation — ensure no out-of-stock items
-      try {
-        const stockRes = await fetch("/api/customer/cart/validate-stock", {
-          method: "POST",
-          credentials: "include",
-        });
-        if (!stockRes.ok) {
-          const stockData = await stockRes.json().catch(() => ({}));
-          setIsPlacingCodOrder(false);
-          setCheckoutError(
-            stockData?.message ||
-              "Some items in your cart are no longer available. Please update your cart."
-          );
-          return;
-        }
-      } catch {
-        // Network error — backend will catch stock validation in transaction
-      }
-
-      // 2. Create customer order with COD (courier partner is forced to Shiprocket)
-      const createdOrder = await createOrderMutation.mutateAsync({
-        shippingAddressId: effectiveAddressId,
-        billingAddressId: effectiveAddressId,
-        notes: orderNotes.trim() || undefined,
-        paymentMethod: "COD",
-        courierType: "shiprocket",
+      const stockRes = await fetch("/api/customer/cart/validate-stock", {
+        method: "POST",
+        credentials: "include",
       });
-
-      setIsOrderPlaced(true);
-      queryClient.invalidateQueries({ queryKey: CUSTOMER_ORDERS_QUERY_KEY, refetchType: "all" });
-      queryClient.invalidateQueries({ queryKey: ["customer", "cart"], refetchType: "all" });
-      queryClient.invalidateQueries({ queryKey: ["cart"], refetchType: "all" });
-
-      const params = new URLSearchParams();
-      if (createdOrder.id) {
-        params.set("orderId", String(createdOrder.id));
+      if (!stockRes.ok) {
+        const stockData = await stockRes.json().catch(() => ({}));
+        setIsPlacingCodOrder(false);
+        setCheckoutError(
+          stockData?.message ||
+          "Some items in your cart are no longer available. Please update your cart."
+        );
+        return;
       }
-      if (createdOrder.orderNumber) {
-        params.set("orderNumber", String(createdOrder.orderNumber));
-      }
-      router.push(`/checkout/success${params.toString() ? `?${params.toString()}` : ""}`);
-    } catch (err: any) {
-      setIsPlacingCodOrder(false);
-      setCheckoutError(
-        err.message || "Failed to place Cash on Delivery order. Please try again."
-      );
-    }
-  };
-
-  // Place Order Handler
-  const handlePlaceOrder = async () => {
-    setCheckoutError(null);
-
-    if (orderingChannel === "WHATSAPP") {
-      handleOrderByWhatsApp();
-      return;
+    } catch {
+      // Network error — backend will catch stock validation in transaction
     }
 
-    if (orderingChannel === "CALL") {
-      handleOrderByCall();
-      return;
+    // 2. Create customer order with COD (courier partner is forced to Shiprocket)
+    const createdOrder = await createOrderMutation.mutateAsync({
+      shippingAddressId: effectiveAddressId,
+      billingAddressId: effectiveAddressId,
+      notes: orderNotes.trim() || undefined,
+      paymentMethod: "COD",
+      courierType: "shiprocket",
+    });
+
+    setIsOrderPlaced(true);
+    queryClient.invalidateQueries({ queryKey: CUSTOMER_ORDERS_QUERY_KEY, refetchType: "all" });
+    queryClient.invalidateQueries({ queryKey: ["customer", "cart"], refetchType: "all" });
+    queryClient.invalidateQueries({ queryKey: ["cart"], refetchType: "all" });
+
+    const params = new URLSearchParams();
+    if (createdOrder.id) {
+      params.set("orderId", String(createdOrder.id));
     }
-
-    if (isAdminUser) {
-      setCheckoutError("You are admin kindly comes with customer login");
-      return;
+    if (createdOrder.orderNumber) {
+      params.set("orderNumber", String(createdOrder.orderNumber));
     }
+    router.push(`/checkout/success${params.toString() ? `?${params.toString()}` : ""}`);
+  } catch (err: any) {
+    setIsPlacingCodOrder(false);
+    setCheckoutError(
+      err.message || "Failed to place Cash on Delivery order. Please try again."
+    );
+  }
+};
 
-    if (!effectiveAddressId) {
-      setCheckoutError("Please select or add a delivery address to proceed.");
-      return;
-    }
+// Place Order Handler
+const handlePlaceOrder = async () => {
+  setCheckoutError(null);
 
-    if (courierType === "shiprocket" && isShiprocketChecked && !isShiprocketAvailable) {
-      setCheckoutError(
-        deliveryPincode
-          ? `Shiprocket Express is currently unavailable for PIN ${deliveryPincode}. Please select ST Courier or MSS Cargo.`
-          : "Shiprocket Express is currently unavailable. Please select ST Courier or MSS Cargo."
-      );
-      return;
-    }
+  if (orderingChannel === "WHATSAPP") {
+    handleOrderByWhatsApp();
+    return;
+  }
 
-    if (
-      isProcessingPayment ||
-      isVerifyingPayment ||
-      isPlacingCodOrder ||
-      createOrderMutation.isPending
-    ) {
-      return;
-    }
+  if (orderingChannel === "CALL") {
+    handleOrderByCall();
+    return;
+  }
 
-    if (paymentMethod === "COD") {
-      await handlePlaceCodOrder();
-      return;
-    }
+  if (isAdminUser) {
+    setCheckoutError("You are admin kindly comes with customer login");
+    return;
+  }
 
-    // Online Payment (Razorpay) — Opens in-app modal popup
-    await launchInAppRazorpayPayment(effectiveAddressId);
-  };
+  if (!effectiveAddressId) {
+    setCheckoutError("Please select or add a delivery address to proceed.");
+    return;
+  }
+
+  if (courierType === "shiprocket" && isShiprocketChecked && !isShiprocketAvailable) {
+    setCheckoutError(
+      deliveryPincode
+        ? `Shiprocket Express is currently unavailable for PIN ${deliveryPincode}. Please select ST Courier or MSS Cargo.`
+        : "Shiprocket Express is currently unavailable. Please select ST Courier or MSS Cargo."
+    );
+    return;
+  }
+
+  if (
+    isProcessingPayment ||
+    isVerifyingPayment ||
+    isPlacingCodOrder ||
+    createOrderMutation.isPending
+  ) {
+    return;
+  }
+
+  if (paymentMethod === "COD") {
+    await handlePlaceCodOrder();
+    return;
+  }
+
+  // Online Payment (Razorpay) — Opens in-app modal popup
+  await launchInAppRazorpayPayment(effectiveAddressId);
+};
 
 
-  return (
-    <div className="container mx-auto px-4 py-8 sm:py-10 max-w-7xl">
-      {/* Header & Steps */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 text-xs font-semibold text-theme-text-subtle mb-2">
-          <Link
-            href="/cart"
-            className="hover:text-theme-primary transition-colors flex items-center gap-1"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Return to Cart
-          </Link>
-          <span>/</span>
-          <span className="text-theme-primary font-bold">Checkout</span>
+return (
+  <div className="container mx-auto px-4 py-8 sm:py-10 max-w-7xl">
+    {/* Header & Steps */}
+    <div className="mb-8">
+      <div className="flex items-center gap-2 text-xs font-semibold text-theme-text-subtle mb-2">
+        <Link
+          href="/cart"
+          className="hover:text-theme-primary transition-colors flex items-center gap-1"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Return to Cart
+        </Link>
+        <span>/</span>
+        <span className="text-theme-primary font-bold">Checkout</span>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-theme-text-primary">
+            Checkout & Payment
+          </h1>
+          <p className="text-xs sm:text-sm text-theme-text-subtle mt-0.5">
+            Review your delivery address, choose a shipping option, and complete
+            your simulated payment.
+          </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-theme-text-primary">
-              Checkout & Payment
-            </h1>
-            <p className="text-xs sm:text-sm text-theme-text-subtle mt-0.5">
-              Review your delivery address, choose a shipping option, and complete
-              your simulated payment.
-            </p>
-          </div>
+        <div className="flex items-center gap-2 text-xs font-semibold bg-theme-surface-alt border border-theme-border px-3.5 py-1.5 rounded-full text-theme-text-subtle self-start sm:self-auto">
+          <ShieldCheck className="h-4 w-4 text-theme-secondary" />
+          <span>256-Bit SSL Encrypted</span>
+        </div>
+      </div>
+    </div>
 
-          <div className="flex items-center gap-2 text-xs font-semibold bg-theme-surface-alt border border-theme-border px-3.5 py-1.5 rounded-full text-theme-text-subtle self-start sm:self-auto">
-            <ShieldCheck className="h-4 w-4 text-theme-secondary" />
-            <span>256-Bit SSL Encrypted</span>
+    {/* Admin Warning Banner */}
+    {isAdminUser && (
+      <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5 text-amber-950 flex items-start gap-3 shadow-xs">
+        <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <h3 className="text-sm sm:text-base font-bold text-amber-900">
+            You are admin kindly comes with customer login
+          </h3>
+          <p className="text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed">
+            Admin accounts can browse products, add items to cart, and test shopping cart features, but cannot place orders or execute payments. Please sign in with a customer account to purchase.
+          </p>
+        </div>
+      </div>
+    )}
+
+    {checkoutError && (
+      <div className="mb-6 rounded-2xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 flex items-start gap-3">
+        <AlertCircle className="h-5 w-5 shrink-0 text-error-600 mt-0.5" />
+        <div className="flex-1">
+          <p className="font-semibold">Unable to complete checkout</p>
+          <p className="text-xs mt-0.5">{checkoutError}</p>
+          <div className="mt-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => checkAndRecoverPayment(true)}
+              disabled={isReconciling}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {isReconciling ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Checking Payment Status...
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  I already paid / Check Payment Status
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
+    )}
 
-      {/* Admin Warning Banner */}
-      {isAdminUser && (
-        <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5 text-amber-950 flex items-start gap-3 shadow-xs">
-          <AlertTriangle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-amber-900">
-              You are admin kindly comes with customer login
-            </h3>
-            <p className="text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed">
-              Admin accounts can browse products, add items to cart, and test shopping cart features, but cannot place orders or execute payments. Please sign in with a customer account to purchase.
-            </p>
+    {isVerifyingPayment && (
+      <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center p-4">
+        <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4 border border-zinc-200 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex justify-center">
+            <div className="h-14 w-14 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
+              <Loader2 className="h-7 w-7 text-emerald-600 animate-spin" />
+            </div>
+          </div>
+          <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
+            Verifying Your Payment
+          </h3>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            We are securely verifying your transaction with Razorpay and preparing your order receipt...
+          </p>
+          <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-xs text-amber-900 dark:text-amber-200 font-medium">
+            ⚠️ Please do not refresh, go back, or close this window.
           </div>
         </div>
-      )}
+      </div>
+    )}
 
-      {checkoutError && (
-        <div className="mb-6 rounded-2xl border border-error-200 bg-error-50 p-4 text-sm text-error-700 flex items-start gap-3">
-          <AlertCircle className="h-5 w-5 shrink-0 text-error-600 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-semibold">Unable to complete checkout</p>
-            <p className="text-xs mt-0.5">{checkoutError}</p>
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => checkAndRecoverPayment(true)}
-                disabled={isReconciling}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                {isReconciling ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Checking Payment Status...
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    I already paid / Check Payment Status
-                  </>
+    {/* Top Ordering Channel Selection Banner */}
+    <div className="mb-6 rounded-2xl border border-theme-border bg-theme-surface shadow-xs p-4 sm:p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 pb-3 border-b border-theme-border-subtle">
+        <div>
+          <h2 className="text-sm sm:text-base font-bold text-theme-text-primary flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-theme-surface-alt border border-theme-border text-theme-primary font-bold text-xs">
+              ✓
+            </span>
+            How would you like to place your order?
+          </h2>
+          <p className="text-xs text-theme-text-subtle mt-0.5">
+            Choose your preferred ordering channel below
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-theme-text-muted">
+          <span>3 convenient ways to order</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* 1. Order Online (Web) */}
+        <button
+          type="button"
+          onClick={() => {
+            setOrderingChannel("ONLINE");
+            setCheckoutError(null);
+          }}
+          className={cn(
+            "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
+            orderingChannel === "ONLINE"
+              ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-2 ring-theme-primary"
+              : "border-theme-border bg-theme-surface hover:border-theme-border-accent hover:bg-theme-surface-warm"
+          )}
+        >
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <div
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                  orderingChannel === "ONLINE"
+                    ? "bg-theme-primary text-white"
+                    : "bg-theme-surface-alt text-theme-primary border border-theme-border"
                 )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isVerifyingPayment && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4 border border-zinc-200 dark:border-zinc-800 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-center">
-              <div className="h-14 w-14 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center">
-                <Loader2 className="h-7 w-7 text-emerald-600 animate-spin" />
+              >
+                <Globe className="h-4 w-4" />
               </div>
-            </div>
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-              Verifying Your Payment
-            </h3>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              We are securely verifying your transaction with Razorpay and preparing your order receipt...
-            </p>
-            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-xs text-amber-900 dark:text-amber-200 font-medium">
-              ⚠️ Please do not refresh, go back, or close this window.
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Top Ordering Channel Selection Banner */}
-      <div className="mb-6 rounded-2xl border border-theme-border bg-theme-surface shadow-xs p-4 sm:p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 pb-3 border-b border-theme-border-subtle">
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-theme-text-primary flex items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-theme-surface-alt border border-theme-border text-theme-primary font-bold text-xs">
-                ✓
+              <span
+                className={cn(
+                  "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
+                  orderingChannel === "ONLINE"
+                    ? "border-theme-primary bg-theme-primary text-white"
+                    : "border-theme-border-input bg-white group-hover:border-theme-primary/50"
+                )}
+              >
+                {orderingChannel === "ONLINE" && <Check className="h-3 w-3 stroke-[3]" />}
               </span>
-              How would you like to place your order?
-            </h2>
-            <p className="text-xs text-theme-text-subtle mt-0.5">
-              Choose your preferred ordering channel below
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-theme-text-muted">
-            <span>3 convenient ways to order</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* 1. Order Online (Web) */}
-          <button
-            type="button"
-            onClick={() => {
-              setOrderingChannel("ONLINE");
-              setCheckoutError(null);
-            }}
-            className={cn(
-              "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
-              orderingChannel === "ONLINE"
-                ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-2 ring-theme-primary"
-                : "border-theme-border bg-theme-surface hover:border-theme-border-accent hover:bg-theme-surface-warm"
-            )}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <div
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
-                    orderingChannel === "ONLINE"
-                      ? "bg-theme-primary text-white"
-                      : "bg-theme-surface-alt text-theme-primary border border-theme-border"
-                  )}
-                >
-                  <Globe className="h-4 w-4" />
-                </div>
-                <span
-                  className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
-                    orderingChannel === "ONLINE"
-                      ? "border-theme-primary bg-theme-primary text-white"
-                      : "border-theme-border-input bg-white group-hover:border-theme-primary/50"
-                  )}
-                >
-                  {orderingChannel === "ONLINE" && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-theme-text-primary">
-                  Order Online (Web)
-                </span>
-                {/* <span className="rounded bg-theme-primary/10 text-theme-primary px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold text-sm text-theme-text-primary">
+                Order Online (Web)
+              </span>
+              {/* <span className="rounded bg-theme-primary/10 text-theme-primary px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
                   Recommended
                 </span> */}
-              </div>
-              <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
-                Fast web checkout with Address, Courier selection & Online/COD payment.
-              </p>
             </div>
-          </button>
+            <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
+              Fast web checkout with Address, Courier selection & Online/COD payment.
+            </p>
+          </div>
+        </button>
 
-          {/* 2. Order via WhatsApp */}
-          <button
-            type="button"
-            onClick={() => {
-              setOrderingChannel("WHATSAPP");
-              setCheckoutError(null);
-            }}
-            className={cn(
-              "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
-              orderingChannel === "WHATSAPP"
-                ? "border-emerald-600 bg-emerald-50/80 shadow-xs ring-2 ring-emerald-600"
-                : "border-theme-border bg-theme-surface hover:border-emerald-300 hover:bg-emerald-50/30"
-            )}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <div
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
-                    orderingChannel === "WHATSAPP"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-emerald-50 text-emerald-600 border border-emerald-200"
-                  )}
-                >
-                  <Image
-                    src={ICONS.whatsapp}
-                    alt="WhatsApp"
-                    width={20}
-                    height={20}
-                    className={orderingChannel === "WHATSAPP" ? "brightness-0 invert" : ""}
-                  />
-                </div>
-                <span
-                  className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
-                    orderingChannel === "WHATSAPP"
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-theme-border-input bg-white group-hover:border-emerald-500/50"
-                  )}
-                >
-                  {orderingChannel === "WHATSAPP" && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
+        {/* 2. Order via WhatsApp */}
+        <button
+          type="button"
+          onClick={() => {
+            setOrderingChannel("WHATSAPP");
+            setCheckoutError(null);
+          }}
+          className={cn(
+            "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
+            orderingChannel === "WHATSAPP"
+              ? "border-emerald-600 bg-emerald-50/80 shadow-xs ring-2 ring-emerald-600"
+              : "border-theme-border bg-theme-surface hover:border-emerald-300 hover:bg-emerald-50/30"
+          )}
+        >
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <div
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                  orderingChannel === "WHATSAPP"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-emerald-50 text-emerald-600 border border-emerald-200"
+                )}
+              >
+                <Image
+                  src={ICONS.whatsapp}
+                  alt="WhatsApp"
+                  width={20}
+                  height={20}
+                  className={orderingChannel === "WHATSAPP" ? "brightness-0 invert" : ""}
+                />
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-theme-text-primary">
-                  Order via WhatsApp
-                </span>
-                {/* <span className="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
+              <span
+                className={cn(
+                  "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
+                  orderingChannel === "WHATSAPP"
+                    ? "border-emerald-600 bg-emerald-600 text-white"
+                    : "border-theme-border-input bg-white group-hover:border-emerald-500/50"
+                )}
+              >
+                {orderingChannel === "WHATSAPP" && <Check className="h-3 w-3 stroke-[3]" />}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold text-sm text-theme-text-primary">
+                Order via WhatsApp
+              </span>
+              {/* <span className="rounded bg-emerald-100 text-emerald-800 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
                   Instant Chat
                 </span> */}
-              </div>
-              <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
-                Send your cart directly on WhatsApp. Confirm address & payment on chat.
-              </p>
             </div>
-          </button>
+            <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
+              Send your cart directly on WhatsApp. Confirm address & payment on chat.
+            </p>
+          </div>
+        </button>
 
-          {/* 3. Order via Call */}
-          <button
-            type="button"
-            onClick={() => {
-              setOrderingChannel("CALL");
-              setCheckoutError(null);
-            }}
-            className={cn(
-              "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
-              orderingChannel === "CALL"
-                ? "border-blue-600 bg-blue-50/80 shadow-xs ring-2 ring-blue-600"
-                : "border-theme-border bg-theme-surface hover:border-blue-300 hover:bg-blue-50/30"
-            )}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <div
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
-                    orderingChannel === "CALL"
-                      ? "bg-blue-600 text-white"
-                      : "bg-blue-50 text-blue-600 border border-blue-200"
-                  )}
-                >
-                  <Phone className="h-4 w-4" />
-                </div>
-                <span
-                  className={cn(
-                    "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
-                    orderingChannel === "CALL"
-                      ? "border-blue-600 bg-blue-600 text-white"
-                      : "border-theme-border-input bg-white group-hover:border-blue-500/50"
-                  )}
-                >
-                  {orderingChannel === "CALL" && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
+        {/* 3. Order via Call */}
+        <button
+          type="button"
+          onClick={() => {
+            setOrderingChannel("CALL");
+            setCheckoutError(null);
+          }}
+          className={cn(
+            "relative rounded-xl border p-4 text-left transition-all cursor-pointer flex flex-col justify-between group min-h-[92px]",
+            orderingChannel === "CALL"
+              ? "border-blue-600 bg-blue-50/80 shadow-xs ring-2 ring-blue-600"
+              : "border-theme-border bg-theme-surface hover:border-blue-300 hover:bg-blue-50/30"
+          )}
+        >
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <div
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                  orderingChannel === "CALL"
+                    ? "bg-blue-600 text-white"
+                    : "bg-blue-50 text-blue-600 border border-blue-200"
+                )}
+              >
+                <Phone className="h-4 w-4" />
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-bold text-sm text-theme-text-primary">
-                  Order via Call
-                </span>
-                {/* <span className="rounded bg-blue-100 text-blue-800 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
+              <span
+                className={cn(
+                  "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
+                  orderingChannel === "CALL"
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-theme-border-input bg-white group-hover:border-blue-500/50"
+                )}
+              >
+                {orderingChannel === "CALL" && <Check className="h-3 w-3 stroke-[3]" />}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="font-bold text-sm text-theme-text-primary">
+                Order via Call
+              </span>
+              {/* <span className="rounded bg-blue-100 text-blue-800 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide">
                   Assisted
                 </span> */}
-              </div>
-              <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
-                Speak directly with our support team to place your order over the phone.
-              </p>
             </div>
-          </button>
-        </div>
+            <p className="text-[11px] text-theme-text-subtle mt-1 leading-snug">
+              Speak directly with our support team to place your order over the phone.
+            </p>
+          </div>
+        </button>
       </div>
+    </div>
 
-      {orderingChannel === "ONLINE" ? (
-        /* Main Online Checkout Grid Layout */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    {orderingChannel === "ONLINE" ? (
+      /* Main Online Checkout Grid Layout */
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Form & Steps (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* 1. Delivery Address Card */}
@@ -1546,8 +1546,8 @@ export default function CheckoutPage() {
                           className={`group relative rounded-xl border p-4 cursor-pointer transition-all flex flex-col justify-between ${isSelected
                             ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary"
                             : isBeingEdited
-                            ? "border-amber-400 bg-amber-50/20"
-                            : "border-theme-border bg-theme-surface hover:border-theme-border-accent hover:bg-theme-surface-warm"
+                              ? "border-amber-400 bg-amber-50/20"
+                              : "border-theme-border bg-theme-surface hover:border-theme-border-accent hover:bg-theme-surface-warm"
                             }`}
                         >
                           <div>
@@ -2020,24 +2020,22 @@ export default function CheckoutPage() {
                   }
                   setCourierType("st_courier");
                 }}
-                className={`rounded-xl border p-4 transition-all ${
-                  paymentMethod === "COD"
+                className={`rounded-xl border p-4 transition-all ${paymentMethod === "COD"
                     ? "opacity-50 cursor-not-allowed bg-neutral-100/70 border-dashed border-neutral-300 dark:bg-neutral-800/40 select-none"
                     : courierType === "st_courier"
-                    ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
-                    : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
-                }`}
+                      ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
+                      : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
+                  }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
-                        paymentMethod === "COD"
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${paymentMethod === "COD"
                           ? "border-neutral-300 bg-neutral-200"
                           : courierType === "st_courier"
-                          ? "border-theme-primary bg-theme-primary text-white"
-                          : "border-theme-border-input bg-white"
-                      }`}
+                            ? "border-theme-primary bg-theme-primary text-white"
+                            : "border-theme-border-input bg-white"
+                        }`}
                     >
                       {paymentMethod !== "COD" && courierType === "st_courier" && (
                         <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -2068,12 +2066,12 @@ export default function CheckoutPage() {
                   {paymentMethod === "COD"
                     ? "Unavailable for Cash on Delivery"
                     : isWhatsApp
-                    ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Calculated on WhatsApp`
-                    : isCall
-                    ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Confirmed on Call`
-                    : stZoneLabel
-                    ? `Rate: ₹${stRatePerKg}/kg · ${stZoneLabel} (${stBillableKg} kg billable)`
-                    : `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg billable · varies by state)`}
+                      ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Calculated on WhatsApp`
+                      : isCall
+                        ? `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg) · Waived / Confirmed on Call`
+                        : stZoneLabel
+                          ? `Rate: ₹${stRatePerKg}/kg · ${stZoneLabel} (${stBillableKg} kg billable)`
+                          : `Rate: ₹${stRatePerKg}/kg (${stBillableKg} kg billable · varies by state)`}
                 </p>
                 <p className="text-[11px] text-theme-text-muted pl-6 flex items-center gap-1 mt-1">
                   <Clock className="h-3 w-3" />
@@ -2100,8 +2098,8 @@ export default function CheckoutPage() {
                   isShiprocketChecked && !isShiprocketAvailable
                     ? "border-neutral-200 bg-neutral-50/70 opacity-65 cursor-not-allowed"
                     : courierType === "shiprocket"
-                    ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
-                    : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
+                      ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
+                      : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
                 )}
               >
                 <div className="flex items-center justify-between mb-1.5">
@@ -2196,24 +2194,22 @@ export default function CheckoutPage() {
                   }
                   setCourierType("mss");
                 }}
-                className={`rounded-xl border p-4 transition-all ${
-                  paymentMethod === "COD"
+                className={`rounded-xl border p-4 transition-all ${paymentMethod === "COD"
                     ? "opacity-50 cursor-not-allowed bg-neutral-100/70 border-dashed border-neutral-300 dark:bg-neutral-800/40 select-none"
                     : courierType === "mss"
-                    ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
-                    : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
-                }`}
+                      ? "border-theme-primary bg-theme-surface-alt/70 shadow-xs ring-1 ring-theme-primary cursor-pointer"
+                      : "border-theme-border bg-theme-surface hover:border-theme-border-accent cursor-pointer"
+                  }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${
-                        paymentMethod === "COD"
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border transition-colors ${paymentMethod === "COD"
                           ? "border-neutral-300 bg-neutral-200"
                           : courierType === "mss"
-                          ? "border-theme-primary bg-theme-primary text-white"
-                          : "border-theme-border-input bg-white"
-                      }`}
+                            ? "border-theme-primary bg-theme-primary text-white"
+                            : "border-theme-border-input bg-white"
+                        }`}
                     >
                       {paymentMethod !== "COD" && courierType === "mss" && (
                         <Check className="h-2.5 w-2.5 stroke-[3]" />
@@ -2244,10 +2240,10 @@ export default function CheckoutPage() {
                   {paymentMethod === "COD"
                     ? "Unavailable for Cash on Delivery"
                     : isWhatsApp
-                    ? "Flat ₹200 for 1 to 20 kg · Waived / Calculated on WhatsApp"
-                    : isCall
-                    ? "Flat ₹200 for 1 to 20 kg · Waived / Confirmed on Call"
-                    : "Flat ₹200 for 1 to 20 kg"}
+                      ? "Flat ₹200 for 1 to 20 kg · Waived / Calculated on WhatsApp"
+                      : isCall
+                        ? "Flat ₹200 for 1 to 20 kg · Waived / Confirmed on Call"
+                        : "Flat ₹200 for 1 to 20 kg"}
                 </p>
                 <p className="text-[11px] text-theme-text-muted pl-6 flex items-center gap-1 mt-1">
                   <Clock className="h-3 w-3" />
@@ -2318,8 +2314,8 @@ export default function CheckoutPage() {
                   isShiprocketChecked && !isShiprocketAvailable
                     ? "border-neutral-200 bg-neutral-50/70 text-neutral-400 opacity-60 cursor-not-allowed"
                     : paymentMethod === "COD"
-                    ? "border-emerald-600 bg-emerald-50/90 font-bold text-emerald-900 shadow-xs ring-1 ring-emerald-600 cursor-pointer"
-                    : "border-theme-border bg-theme-surface text-theme-text-subtle hover:bg-theme-surface-warm cursor-pointer"
+                      ? "border-emerald-600 bg-emerald-50/90 font-bold text-emerald-900 shadow-xs ring-1 ring-emerald-600 cursor-pointer"
+                      : "border-theme-border bg-theme-surface text-theme-text-subtle hover:bg-theme-surface-warm cursor-pointer"
                 )}
               >
                 <div className="flex items-center gap-1.5 mb-1">
@@ -2466,10 +2462,10 @@ export default function CheckoutPage() {
                     {courierType === "mss"
                       ? "MSS Courier"
                       : courierType === "shiprocket"
-                      ? liveShiprocketQuote?.courierName
-                        ? `Shiprocket (${liveShiprocketQuote.courierName})`
-                        : "Shiprocket Express"
-                      : "ST Courier"}
+                        ? liveShiprocketQuote?.courierName
+                          ? `Shiprocket (${liveShiprocketQuote.courierName})`
+                          : "Shiprocket Express"
+                        : "ST Courier"}
                     {paymentMethod === "COD" ? " · COD" : ""}
                     )
                   </span>
@@ -2646,328 +2642,328 @@ export default function CheckoutPage() {
           </div>
         </div>
       </div>
-      ) : (
-        /* WhatsApp & Call Direct Order Section: Shows ONLY Order Summary and Call/WhatsApp CTA */
-        <div className="max-w-2xl mx-auto space-y-5 animate-in fade-in duration-200">
-          {/* Informative Channel Banner */}
-          {orderingChannel === "WHATSAPP" ? (
-            <div className="rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 via-emerald-50/70 to-white p-4 sm:p-5 flex items-start sm:items-center gap-3.5 shadow-2xs">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">
-                <Image src={ICONS.whatsapp} alt="WhatsApp" width={26} height={26} className="brightness-0 invert" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
-                    Order via WhatsApp Chat
-                  </h3>
-                  <span className="rounded-full bg-emerald-200/80 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-extrabold">
-                    {KOLLIMALAI_WHATSAPP_DISPLAY}
-                  </span>
-                </div>
-                <p className="text-xs text-emerald-800 mt-0.5">
-                  Review your items below and tap <strong>Order via WhatsApp</strong>. We will receive your cart items instantly and confirm your delivery address and payment on chat.
-                </p>
-              </div>
+    ) : (
+      /* WhatsApp & Call Direct Order Section: Shows ONLY Order Summary and Call/WhatsApp CTA */
+      <div className="max-w-2xl mx-auto space-y-5 animate-in fade-in duration-200">
+        {/* Informative Channel Banner */}
+        {orderingChannel === "WHATSAPP" ? (
+          <div className="rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 via-emerald-50/70 to-white p-4 sm:p-5 flex items-start sm:items-center gap-3.5 shadow-2xs">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+              <Image src={ICONS.whatsapp} alt="WhatsApp" width={26} height={26} className="brightness-0 invert" />
             </div>
-          ) : (
-            <div className="rounded-2xl border border-blue-300 bg-gradient-to-r from-blue-50 via-blue-50/70 to-white p-4 sm:p-5 flex items-start sm:items-center gap-3.5 shadow-2xs">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
-                <Phone className="h-6 w-6" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
+                  Order via WhatsApp Chat
+                </h3>
+                <span className="rounded-full bg-emerald-200/80 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 text-[10px] font-extrabold">
+                  {KOLLIMALAI_WHATSAPP_DISPLAY}
+                </span>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-extrabold text-blue-950">
-                    Order via Phone Call
-                  </h3>
-                  <span className="rounded-full bg-blue-200/80 text-blue-900 border border-blue-300 px-2.5 py-0.5 text-[10px] font-extrabold">
-                    {KOLLIMALAI_CALL_DISPLAY}
-                  </span>
-                </div>
-                <p className="text-xs text-blue-800 mt-0.5">
-                  Review your items below and tap <strong>Call to Order</strong>. Our team will verify item availability, note your address, and arrange courier dispatch.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Dedicated Order Summary Card */}
-          <div className="rounded-2xl border border-theme-border bg-theme-surface shadow-xs overflow-hidden">
-            <div className="border-b border-theme-border-subtle bg-theme-surface-alt px-5 py-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-theme-text-primary flex items-center gap-2">
-                <ShoppingBag className="h-4 w-4 text-theme-secondary" />
-                Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
-              </h2>
-              <div className="text-xs font-semibold text-theme-text-muted">
-                Cart Weight: <span className="font-bold text-theme-text-primary">{totalWeightKg} kg</span>
-              </div>
-            </div>
-
-            <div className="p-5 sm:p-6 space-y-5">
-              {/* Items Mini List */}
-              <div className="max-h-80 overflow-y-auto space-y-3 divide-y divide-theme-border-subtle pr-1">
-                {items.map((item) => (
-                  <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3.5">
-                    <div className="relative h-14 w-14 rounded-xl border border-theme-border bg-theme-surface-alt shrink-0 overflow-hidden">
-                      <ProductImage
-                        src={item.primaryImage}
-                        alt={item.productName}
-                        fallbackText={item.productName}
-                        containerClassName="w-full h-full"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-theme-text-primary truncate">
-                        {item.productName}
-                      </p>
-                      <p className="text-[11px] text-theme-text-subtle">
-                        {item.variantName}{" "}
-                        {item.measurement
-                          ? `(${formatMeasurementLabel(item.measurement)})`
-                          : ""}
-                      </p>
-                      <p className="text-[11px] text-theme-text-muted">
-                        Qty: {item.quantity} × {formatPrice(item.currentPrice)}
-                      </p>
-                    </div>
-
-                    <div className="text-xs sm:text-sm font-bold text-theme-text-primary shrink-0">
-                      {formatPrice(item.itemTotal)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Price Calculation Breakdown */}
-              <div className="border-t border-theme-border-subtle pt-4 space-y-2.5 text-xs sm:text-sm">
-                <div className="flex justify-between text-theme-text-subtle">
-                  <span>Items Subtotal</span>
-                  <span className="font-semibold text-theme-text-primary">
-                    {formatPrice(subtotal)}
-                  </span>
-                </div>
-
-                {discount > 0 && (
-                  <div className="flex justify-between text-theme-status-del-fg font-medium">
-                    <span>Special Discount</span>
-                    <span className="font-semibold">
-                      -{formatPrice(discount)}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex justify-between text-theme-text-subtle items-center">
-                  <span>Shipping Fee</span>
-                  <div className="text-right">
-                    <span
-                      className={cn(
-                        "text-xs font-bold block",
-                        orderingChannel === "WHATSAPP"
-                          ? "text-emerald-700"
-                          : "text-blue-700"
-                      )}
-                    >
-                      {orderingChannel === "WHATSAPP"
-                        ? "Calculated on WhatsApp"
-                        : "Confirmed on Call"}
-                    </span>
-                    <span className="text-[10px] text-theme-text-muted block">
-                      (Waived at checkout)
-                    </span>
-                  </div>
-                </div>
-
-                <div className="border-t border-theme-border pt-3.5 flex justify-between items-baseline">
-                  <div>
-                    <span className="text-sm sm:text-base font-bold text-theme-text-primary block">
-                      Total Amount
-                    </span>
-                    <span className="text-[10px] text-theme-text-muted font-medium">
-                      (Items Subtotal · Shipping confirmed on {orderingChannel === "WHATSAPP" ? "chat" : "call"})
-                    </span>
-                  </div>
-                  <span className="text-xl sm:text-2xl font-extrabold text-theme-primary">
-                    {formatPrice(payableBeforeShipping)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Optional Customer Note for WhatsApp */}
-              {orderingChannel === "WHATSAPP" && (
-                <div className="border-t border-theme-border-subtle pt-3">
-                  <label className="block text-xs font-semibold text-theme-text-secondary mb-1.5">
-                    Add Note or Special Request (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={200}
-                    placeholder="e.g. Please check courier charges to my area or special requests..."
-                    value={orderNotes}
-                    onChange={(e) => setOrderNotes(e.target.value)}
-                    className="w-full rounded-xl border border-theme-border-input bg-white p-2.5 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-emerald-600 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              {/* Support Hours for Call */}
-              {orderingChannel === "CALL" && (
-                <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-blue-600 shrink-0" />
-                    <span>Support Hours: <strong>9:00 AM – 7:00 PM</strong> (All Days)</span>
-                  </div>
-                  <span className="font-bold text-blue-700">
-                    {KOLLIMALAI_CALL_DISPLAY}
-                  </span>
-                </div>
-              )}
-
-              {/* Direct Channel CTA Button */}
-              {orderingChannel === "WHATSAPP" ? (
-                <Button
-                  type="button"
-                  onClick={handleOrderByWhatsApp}
-                  className="w-full min-h-[50px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Image
-                    src={ICONS.whatsapp}
-                    alt="WhatsApp"
-                    width={20}
-                    height={20}
-                    className="brightness-0 invert inline-block"
-                  />
-                  Order via WhatsApp ({formatPrice(payableBeforeShipping)})
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  onClick={handleOrderByCall}
-                  className="w-full min-h-[50px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Phone className="h-4 w-4" />
-                  Call to Order: {KOLLIMALAI_CALL_DISPLAY} ({formatPrice(payableBeforeShipping)})
-                </Button>
-              )}
-
-              {/* Switch Back to Web Checkout Option */}
-              <div className="text-center pt-2 border-t border-theme-border-subtle">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOrderingChannel("ONLINE");
-                    setCheckoutError(null);
-                  }}
-                  className="text-xs font-semibold text-theme-primary hover:text-theme-primary-hover hover:underline inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Globe className="h-3.5 w-3.5" />
-                  <span>Switch to Order Online (Web) for full address & payment options</span>
-                </button>
-              </div>
-
-              <div className="text-[11px] text-center text-theme-text-muted space-y-1">
-                <p className="flex items-center justify-center gap-1.5 font-medium text-emerald-700">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  100% Authentic Kolli Hills Spices & Herbal Farm Products
-                </p>
-                <p>Direct from hill farmers to your doorstep across India.</p>
-              </div>
+              <p className="text-xs text-emerald-800 mt-0.5">
+                Review your items below and tap <strong>Order via WhatsApp</strong>. We will receive your cart items instantly and confirm your delivery address and payment on chat.
+              </p>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Delete Address Confirmation Modal */}
-      {addressToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div
-            className="w-full max-w-md rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-200"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error-50 border border-error-200 text-error-600">
-                <Trash2 className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-theme-text-primary">
-                  Delete Address?
+        ) : (
+          <div className="rounded-2xl border border-blue-300 bg-gradient-to-r from-blue-50 via-blue-50/70 to-white p-4 sm:p-5 flex items-start sm:items-center gap-3.5 shadow-2xs">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
+              <Phone className="h-6 w-6" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-blue-950">
+                  Order via Phone Call
                 </h3>
-                <p className="text-xs text-theme-text-subtle">
-                  This address will be removed from your saved addresses.
-                </p>
+                <span className="rounded-full bg-blue-200/80 text-blue-900 border border-blue-300 px-2.5 py-0.5 text-[10px] font-extrabold">
+                  {KOLLIMALAI_CALL_DISPLAY}
+                </span>
+              </div>
+              <p className="text-xs text-blue-800 mt-0.5">
+                Review your items below and tap <strong>Call to Order</strong>. Our team will verify item availability, note your address, and arrange courier dispatch.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Dedicated Order Summary Card */}
+        <div className="rounded-2xl border border-theme-border bg-theme-surface shadow-xs overflow-hidden">
+          <div className="border-b border-theme-border-subtle bg-theme-surface-alt px-5 py-4 flex items-center justify-between">
+            <h2 className="text-base font-bold text-theme-text-primary flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4 text-theme-secondary" />
+              Order Summary ({items.length} {items.length === 1 ? "item" : "items"})
+            </h2>
+            <div className="text-xs font-semibold text-theme-text-muted">
+              Cart Weight: <span className="font-bold text-theme-text-primary">{totalWeightKg} kg</span>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6 space-y-5">
+            {/* Items Mini List */}
+            <div className="max-h-80 overflow-y-auto space-y-3 divide-y divide-theme-border-subtle pr-1">
+              {items.map((item) => (
+                <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3.5">
+                  <div className="relative h-14 w-14 rounded-xl border border-theme-border bg-theme-surface-alt shrink-0 overflow-hidden">
+                    <ProductImage
+                      src={item.primaryImage}
+                      alt={item.productName}
+                      fallbackText={item.productName}
+                      containerClassName="w-full h-full"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-theme-text-primary truncate">
+                      {item.productName}
+                    </p>
+                    <p className="text-[11px] text-theme-text-subtle">
+                      {item.variantName}{" "}
+                      {item.measurement
+                        ? `(${formatMeasurementLabel(item.measurement)})`
+                        : ""}
+                    </p>
+                    <p className="text-[11px] text-theme-text-muted">
+                      Qty: {item.quantity} × {formatPrice(item.currentPrice)}
+                    </p>
+                  </div>
+
+                  <div className="text-xs sm:text-sm font-bold text-theme-text-primary shrink-0">
+                    {formatPrice(item.itemTotal)}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Price Calculation Breakdown */}
+            <div className="border-t border-theme-border-subtle pt-4 space-y-2.5 text-xs sm:text-sm">
+              <div className="flex justify-between text-theme-text-subtle">
+                <span>Items Subtotal</span>
+                <span className="font-semibold text-theme-text-primary">
+                  {formatPrice(subtotal)}
+                </span>
+              </div>
+
+              {discount > 0 && (
+                <div className="flex justify-between text-theme-status-del-fg font-medium">
+                  <span>Special Discount</span>
+                  <span className="font-semibold">
+                    -{formatPrice(discount)}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex justify-between text-theme-text-subtle items-center">
+                <span>Shipping Fee</span>
+                <div className="text-right">
+                  <span
+                    className={cn(
+                      "text-xs font-bold block",
+                      orderingChannel === "WHATSAPP"
+                        ? "text-emerald-700"
+                        : "text-blue-700"
+                    )}
+                  >
+                    {orderingChannel === "WHATSAPP"
+                      ? "Calculated on WhatsApp"
+                      : "Confirmed on Call"}
+                  </span>
+                  <span className="text-[10px] text-theme-text-muted block">
+                    (Waived at checkout)
+                  </span>
+                </div>
+              </div>
+
+              <div className="border-t border-theme-border pt-3.5 flex justify-between items-baseline">
+                <div>
+                  <span className="text-sm sm:text-base font-bold text-theme-text-primary block">
+                    Total Amount
+                  </span>
+                  <span className="text-[10px] text-theme-text-muted font-medium">
+                    (Items Subtotal · Shipping confirmed on {orderingChannel === "WHATSAPP" ? "chat" : "call"})
+                  </span>
+                </div>
+                <span className="text-xl sm:text-2xl font-extrabold text-theme-primary">
+                  {formatPrice(payableBeforeShipping)}
+                </span>
               </div>
             </div>
 
-            {deleteAddressError && (
-              <div className="rounded-xl bg-error-50 border border-error-200 p-3 text-xs text-error-600 font-medium">
-                {deleteAddressError}
+            {/* Optional Customer Note for WhatsApp */}
+            {orderingChannel === "WHATSAPP" && (
+              <div className="border-t border-theme-border-subtle pt-3">
+                <label className="block text-xs font-semibold text-theme-text-secondary mb-1.5">
+                  Add Note or Special Request (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={200}
+                  placeholder="e.g. Please check courier charges to my area or special requests..."
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  className="w-full rounded-xl border border-theme-border-input bg-white p-2.5 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-emerald-600 focus:outline-none"
+                />
               </div>
             )}
 
-            <div className="rounded-xl border border-theme-border bg-theme-surface-warm p-3.5 text-xs text-theme-text-secondary space-y-1">
-              <p className="font-bold text-theme-text-primary">
-                {addressToDelete.fullName}
-              </p>
-              <p>
-                {addressToDelete.addressLine1}
-                {addressToDelete.addressLine2 ? `, ${addressToDelete.addressLine2}` : ""}
-              </p>
-              {addressToDelete.landmark && (
-                <p className="text-[11px] text-theme-text-muted italic">
-                  Landmark: {addressToDelete.landmark}
-                </p>
-              )}
-              <p>
-                {addressToDelete.city}, {addressToDelete.state} - {addressToDelete.pincode}
-              </p>
-              <p className="text-theme-text-muted flex items-center gap-1 pt-0.5">
-                <Phone className="h-3 w-3" />
-                {addressToDelete.phone}
-              </p>
+            {/* Support Hours for Call */}
+            {orderingChannel === "CALL" && (
+              <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-xs text-blue-900 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-blue-600 shrink-0" />
+                  <span>Support Hours: <strong>9:00 AM – 7:00 PM</strong> (All Days)</span>
+                </div>
+                <span className="font-bold text-blue-700">
+                  {KOLLIMALAI_CALL_DISPLAY}
+                </span>
+              </div>
+            )}
+
+            {/* Direct Channel CTA Button */}
+            {orderingChannel === "WHATSAPP" ? (
+              <Button
+                type="button"
+                onClick={handleOrderByWhatsApp}
+                className="w-full min-h-[50px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Image
+                  src={ICONS.whatsapp}
+                  alt="WhatsApp"
+                  width={20}
+                  height={20}
+                  className="brightness-0 invert inline-block"
+                />
+                Order via WhatsApp ({formatPrice(payableBeforeShipping)})
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={handleOrderByCall}
+                className="w-full min-h-[50px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <Phone className="h-4 w-4" />
+                Call to Order: {KOLLIMALAI_CALL_DISPLAY} ({formatPrice(payableBeforeShipping)})
+              </Button>
+            )}
+
+            {/* Switch Back to Web Checkout Option */}
+            <div className="text-center pt-2 border-t border-theme-border-subtle">
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderingChannel("ONLINE");
+                  setCheckoutError(null);
+                }}
+                className="text-xs font-semibold text-theme-primary hover:text-theme-primary-hover hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                <span>Switch to Order Online (Web) for full address & payment options</span>
+              </button>
             </div>
 
-            <p className="text-xs text-theme-text-muted">
-              Are you sure you want to delete this address? You can add it back later if needed.
-            </p>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-theme-border-subtle">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={deleteAddressMutation.isPending}
-                onClick={() => {
-                  setAddressToDelete(null);
-                  setDeleteAddressError(null);
-                }}
-                className="min-h-[40px] text-xs font-semibold rounded-xl text-theme-text-subtle hover:bg-theme-surface-alt"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={deleteAddressMutation.isPending}
-                onClick={handleConfirmDeleteAddress}
-                className="min-h-[40px] px-4 text-xs font-bold rounded-xl bg-error-600 hover:bg-error-700 text-white shadow-xs"
-              >
-                {deleteAddressMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                    Delete Address
-                  </>
-                )}
-              </Button>
+            <div className="text-[11px] text-center text-theme-text-muted space-y-1">
+              <p className="flex items-center justify-center gap-1.5 font-medium text-emerald-700">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                100% Authentic Kolli Hills Spices & Herbal Farm Products
+              </p>
+              <p>Direct from hill farmers to your doorstep across India.</p>
             </div>
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    )}
+
+    {/* Delete Address Confirmation Modal */}
+    {addressToDelete && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+        <div
+          className="w-full max-w-md rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-200"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-error-50 border border-error-200 text-error-600">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-theme-text-primary">
+                Delete Address?
+              </h3>
+              <p className="text-xs text-theme-text-subtle">
+                This address will be removed from your saved addresses.
+              </p>
+            </div>
+          </div>
+
+          {deleteAddressError && (
+            <div className="rounded-xl bg-error-50 border border-error-200 p-3 text-xs text-error-600 font-medium">
+              {deleteAddressError}
+            </div>
+          )}
+
+          <div className="rounded-xl border border-theme-border bg-theme-surface-warm p-3.5 text-xs text-theme-text-secondary space-y-1">
+            <p className="font-bold text-theme-text-primary">
+              {addressToDelete.fullName}
+            </p>
+            <p>
+              {addressToDelete.addressLine1}
+              {addressToDelete.addressLine2 ? `, ${addressToDelete.addressLine2}` : ""}
+            </p>
+            {addressToDelete.landmark && (
+              <p className="text-[11px] text-theme-text-muted italic">
+                Landmark: {addressToDelete.landmark}
+              </p>
+            )}
+            <p>
+              {addressToDelete.city}, {addressToDelete.state} - {addressToDelete.pincode}
+            </p>
+            <p className="text-theme-text-muted flex items-center gap-1 pt-0.5">
+              <Phone className="h-3 w-3" />
+              {addressToDelete.phone}
+            </p>
+          </div>
+
+          <p className="text-xs text-theme-text-muted">
+            Are you sure you want to delete this address? You can add it back later if needed.
+          </p>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-theme-border-subtle">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={deleteAddressMutation.isPending}
+              onClick={() => {
+                setAddressToDelete(null);
+                setDeleteAddressError(null);
+              }}
+              className="min-h-[40px] text-xs font-semibold rounded-xl text-theme-text-subtle hover:bg-theme-surface-alt"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={deleteAddressMutation.isPending}
+              onClick={handleConfirmDeleteAddress}
+              className="min-h-[40px] px-4 text-xs font-bold rounded-xl bg-error-600 hover:bg-error-700 text-white shadow-xs"
+            >
+              {deleteAddressMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                  Delete Address
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+);
 }

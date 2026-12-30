@@ -491,6 +491,8 @@ export async function createShiprocketOrder(
     })),
     payment_method: data.paymentMethod,
     sub_total: data.subtotal,
+    shipping_charges: Math.max(0, Number(data.shippingCharge) || 0),
+    total_discount: Math.max(0, Number(data.discountAmount) || 0),
     length: data.boxLength || length,
     breadth: data.boxBreadth || breadth,
     height: data.boxHeight || height,
