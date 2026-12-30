@@ -69,7 +69,8 @@ export function PincodeDeliveryChecker({
       const res = await fetch(
         `/api/shipping/serviceability?pincode=${encodeURIComponent(
           targetPin
-        )}&weight=${weightKg}`
+      )
+    }& weight=${ weightKg }& cod=1`
       );
       const json = await res.json();
 
@@ -166,7 +167,7 @@ export function PincodeDeliveryChecker({
       )}
 
       {/* Verified Serviceability Result */}
-      {data && (
+      {/* {data && (
         <div className="pt-2 space-y-2.5 border-t border-neutral-100">
           {data.isServiceable ? (
             <>
@@ -185,7 +186,6 @@ export function PincodeDeliveryChecker({
                 </div>
               </div>
 
-              {/* Badges */}
               <div className="flex flex-wrap gap-2 pt-1 text-[11px]">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
                   <Banknote className="h-3.5 w-3.5" />
@@ -214,7 +214,8 @@ export function PincodeDeliveryChecker({
             </div>
           )}
         </div>
-      )}
+      )} */}
+      
     </div>
   );
 }
